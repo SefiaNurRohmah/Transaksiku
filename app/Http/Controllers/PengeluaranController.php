@@ -4,38 +4,35 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Pengeluaran;
+use App\Models\Kategori;
 
 class PengeluaranController extends Controller
 {
-    /**
-     * Menampilkan daftar pengeluaran dengan fitur pencarian.
-     */
+
     public function index(Request $request)
     {
         $search = $request->input('search');
 
-        $pengeluaran = Pengeluaran::query()
+        $pengeluaran = Pengeluaran::with('kategori')
             ->when($search, function ($query) use ($search) {
-                $query->where('judul', 'like', '%' . $search . '%')
-                      ->orWhere('keterangan', 'like', '%' . $search . '%');
+                $query->where('judul', 'like', '%' . $search . '%')->orWhere('keterangan', 'like', '%' . $search . '%');
             })
             ->orderByDesc('tanggal')
             ->get();
 
-        return view('pengeluaran.index', compact('pengeluaran'));
+        $totalPengeluaran = $pengeluaran->sum('jumlah');
+
+        return view('pengeluaran.index', compact('pengeluaran', 'totalPengeluaran'));
     }
 
-    /**
-     * Menampilkan form untuk menambah data pengeluaran.
-     */
+
     public function create()
     {
-        return view('pengeluaran.create');
+        $kategoris = Kategori::all();
+        return view('pengeluaran.create', compact('kategoris'));
     }
 
-    /**
-     * Menyimpan data pengeluaran yang baru.
-     */
+
     public function store(Request $request)
     {
         $request->validate([
@@ -43,25 +40,22 @@ class PengeluaranController extends Controller
             'jumlah' => 'required|integer|min:0',
             'tanggal' => 'required|date',
             'keterangan' => 'nullable|string|max:1000',
+            'kategori_id' => 'required|exists:kategoris,id',
         ]);
 
         Pengeluaran::create($request->all());
 
-        return redirect()->route('pengeluaran.index')
-                         ->with('success', 'Data pengeluaran berhasil ditambahkan.');
+        return redirect()->route('pengeluaran.index')->with('success', 'Data pengeluaran berhasil ditambahkan.');
     }
 
-    /**
-     * Menampilkan form untuk mengedit data pengeluaran.
-     */
+
     public function edit(Pengeluaran $pengeluaran)
     {
-        return view('pengeluaran.edit', compact('pengeluaran'));
+        $kategoris = Kategori::all();
+        return view('pengeluaran.edit', compact('pengeluaran', 'kategoris'));
     }
 
-    /**
-     * Memperbarui data pengeluaran yang ada.
-     */
+
     public function update(Request $request, Pengeluaran $pengeluaran)
     {
         $request->validate([
@@ -69,22 +63,19 @@ class PengeluaranController extends Controller
             'jumlah' => 'required|integer|min:0',
             'tanggal' => 'required|date',
             'keterangan' => 'nullable|string|max:1000',
+            'kategori_id' => 'required|exists:kategoris,id',
         ]);
 
         $pengeluaran->update($request->all());
 
-        return redirect()->route('pengeluaran.index')
-                         ->with('success', 'Data pengeluaran berhasil diperbarui.');
+        return redirect()->route('pengeluaran.index')->with('success', 'Data pengeluaran berhasil diperbarui.');
     }
 
-    /**
-     * Menghapus data pengeluaran.
-     */
+
     public function destroy(Pengeluaran $pengeluaran)
     {
         $pengeluaran->delete();
 
-        return redirect()->route('pengeluaran.index')
-                         ->with('success', 'Data pengeluaran berhasil dihapus.');
+        return redirect()->route('pengeluaran.index')->with('success', 'Data pengeluaran berhasil dihapus.');
     }
 }

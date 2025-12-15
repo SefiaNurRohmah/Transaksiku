@@ -11,11 +11,14 @@ class Pemasukan extends Model
 
     protected $table = 'pemasukan';
 
-    protected $fillable = [
-        'judul',
-        'jumlah',
-        'tanggal',
-        'keterangan'
-    ];
-}
+    protected $fillable = ['judul', 'jumlah', 'tanggal', 'keterangan', 'kategori_id'];
 
+    protected $casts = [
+        'tanggal' => 'date', 
+    ];
+
+    public function kategori()
+    {
+        return $this->belongsTo(Kategori::class);
+    }
+}

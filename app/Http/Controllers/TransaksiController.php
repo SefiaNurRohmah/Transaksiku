@@ -17,7 +17,6 @@ class TransaksiController extends Controller
         $tanggalSelesai = $request->input('tanggal_selesai');
         $search = $request->input('search');
 
-        // Ambil data pemasukan
         $pemasukan = Pemasukan::select('id', 'judul', 'jumlah', 'tanggal', 'keterangan')
             ->when($tanggalMulai && $tanggalSelesai, fn($q) => $q->whereBetween('tanggal', [$tanggalMulai, $tanggalSelesai]))
             ->when($search, fn($q) => $q->where('judul', 'like', "%$search%")->orWhere('keterangan', 'like', "%$search%"))
@@ -27,7 +26,6 @@ class TransaksiController extends Controller
                 return $item;
             });
 
-        // Ambil data pengeluaran
         $pengeluaran = Pengeluaran::select('id', 'judul', 'jumlah', 'tanggal', 'keterangan')
             ->when($tanggalMulai && $tanggalSelesai, fn($q) => $q->whereBetween('tanggal', [$tanggalMulai, $tanggalSelesai]))
             ->when($search, fn($q) => $q->where('judul', 'like', "%$search%")->orWhere('keterangan', 'like', "%$search%"))

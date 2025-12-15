@@ -38,7 +38,7 @@ class DashboardController extends Controller
                     'total_pemasukan' => $totalPemasukan,
                     'total_pengeluaran' => $totalPengeluaran,
                     'saldo' => $saldo,
-                ]
+                ],
             );
         }
 
@@ -61,19 +61,13 @@ class DashboardController extends Controller
         $startMonth = Carbon::now()->subMonths(11)->startOfMonth();
         $endMonth = Carbon::now()->endOfMonth();
 
-        $pemasukanBulanan = Pemasukan::select(
-            DB::raw("DATE_FORMAT(created_at, '%Y-%m') as bulan"),
-            DB::raw("SUM(jumlah) as total_pemasukan")
-        )
+        $pemasukanBulanan = Pemasukan::select(DB::raw("DATE_FORMAT(created_at, '%Y-%m') as bulan"), DB::raw('SUM(jumlah) as total_pemasukan'))
             ->whereBetween('created_at', [$startMonth, $endMonth])
             ->groupBy('bulan')
             ->orderBy('bulan')
             ->get();
 
-        $pengeluaranBulanan = Pengeluaran::select(
-            DB::raw("DATE_FORMAT(created_at, '%Y-%m') as bulan"),
-            DB::raw("SUM(jumlah) as total_pengeluaran")
-        )
+        $pengeluaranBulanan = Pengeluaran::select(DB::raw("DATE_FORMAT(created_at, '%Y-%m') as bulan"), DB::raw('SUM(jumlah) as total_pengeluaran'))
             ->whereBetween('created_at', [$startMonth, $endMonth])
             ->groupBy('bulan')
             ->orderBy('bulan')
@@ -94,18 +88,9 @@ class DashboardController extends Controller
             ];
         }
 
-        // Ambil 5 transaksi terbaru dari pemasukan dan pengeluaran
-        $latestPemasukan = Pemasukan::latest()->limit(5)->get();
-        $latestPengeluaran = Pengeluaran::latest()->limit(5)->get();
+        $latestPemasukan = $queryPemasukan->orderByDesc('created_at')->limit(5)->get();
+        $latestPengeluaran = $queryPengeluaran->orderByDesc('created_at')->limit(5)->get();
 
-        return view('dashboard.dashboard', compact(
-            'totalPemasukan',
-            'totalPengeluaran',
-            'saldo',
-            'weeklyData',
-            'monthlyData',
-            'latestPemasukan',
-            'latestPengeluaran'
-        ));
+        return view('dashboard.dashboard', compact('totalPemasukan', 'totalPengeluaran', 'saldo', 'weeklyData', 'monthlyData', 'latestPemasukan', 'latestPengeluaran'));
     }
 }

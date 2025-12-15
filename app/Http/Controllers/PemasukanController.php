@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Pemasukan;
+use App\Models\Kategori;
 
 class PemasukanController extends Controller
 {
@@ -11,17 +12,22 @@ class PemasukanController extends Controller
     {
         $search = $request->input('search');
 
-        $pemasukan = Pemasukan::when($search, function ($query) use ($search) {
-            $query->where('judul', 'like', "%$search%")
-                  ->orWhere('keterangan', 'like', "%$search%");
-        })->orderByDesc('tanggal')->get();
+        $pemasukan = Pemasukan::with('kategori')
+            ->when($search, function ($query) use ($search) {
+                $query->where('judul', 'like', '%' . $search . '%')->orWhere('keterangan', 'like', '%' . $search . '%');
+            })
+            ->orderByDesc('tanggal')
+            ->get();
 
-        return view('pemasukan.index', compact('pemasukan'));
+        $totalPemasukan = $pemasukan->sum('jumlah');
+
+        return view('pemasukan.index', compact('pemasukan', 'totalPemasukan'));
     }
 
     public function create()
     {
-        return view('pemasukan.create');
+        $kategoris = Kategori::all();
+        return view('pemasukan.create', compact('kategoris'));
     }
 
     public function store(Request $request)
@@ -30,16 +36,19 @@ class PemasukanController extends Controller
             'judul' => 'required',
             'jumlah' => 'required|integer',
             'tanggal' => 'required|date',
-            'keterangan' => 'nullable'
+            'keterangan' => 'nullable',
+            'kategori_id' => 'required|exists:kategoris,id',
         ]);
 
         Pemasukan::create($request->all());
+
         return redirect()->route('pemasukan.index')->with('success', 'Data pemasukan berhasil ditambahkan.');
     }
 
     public function edit(Pemasukan $pemasukan)
     {
-        return view('pemasukan.edit', compact('pemasukan'));
+        $kategoris = Kategori::all();
+        return view('pemasukan.edit', compact('pemasukan', 'kategoris'));
     }
 
     public function update(Request $request, Pemasukan $pemasukan)
@@ -48,10 +57,12 @@ class PemasukanController extends Controller
             'judul' => 'required',
             'jumlah' => 'required|integer',
             'tanggal' => 'required|date',
-            'keterangan' => 'nullable'
+            'keterangan' => 'nullable',
+            'kategori_id' => 'required|exists:kategoris,id',
         ]);
 
         $pemasukan->update($request->all());
+
         return redirect()->route('pemasukan.index')->with('success', 'Data pemasukan berhasil diperbarui.');
     }
 

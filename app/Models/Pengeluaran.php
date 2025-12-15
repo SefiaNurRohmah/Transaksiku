@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Kategori;
 
 class Pengeluaran extends Model
 {
@@ -15,6 +16,12 @@ class Pengeluaran extends Model
         'judul',
         'jumlah',
         'tanggal',
-        'keterangan',
+        'kategori_id',
+        'keterangan'
     ];
+
+    public function kategori()
+    {
+        return $this->belongsTo(Kategori::class);
+    }
 }
